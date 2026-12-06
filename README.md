@@ -149,7 +149,7 @@ The logic was also checked with a script over 3,000 random skies of 7 to 12 star
 ## Credits
 
 - **Design, code and story:**Sneha.[@izaenha18](https://github.com/izaenha18)
-- **AI assistance:** built with help from Claude (Anthropic), an AI assistant, for code, procedural art and writing.Sneha directed the concept, design and story, and reviewed and tested the game.
+- **AI assistance:** built with help from Claude (Anthropic), an AI assistant, for code, procedural art and writing. Sneha directed the concept, design and story, and reviewed and tested the game and code.
 - **Fonts:** [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond), [Space Mono](https://fonts.google.com/specimen/Space+Mono) and [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), all under the SIL Open Font License 1.1.
 - **Star facts:** public astronomy references (distances and facts rounded).
 - **Algorithms:** R. C. Prim (1957), J. B. Kruskal (1956) and E. W. Dijkstra (1959), as presented in *Introduction to Algorithms* (CLRS).
