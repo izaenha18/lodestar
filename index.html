@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LODESTAR · a Celestial Dive game</title>
+  <meta name="description" content="A stranded astronaut finds the way back to Earth by reading the stars.">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- The whole game lives in one 1280×720 stage that is scaled to fit the window. -->
+  <div id="stage" class="stage">
+    <canvas id="scene" width="1280" height="720" aria-label="Game scene"></canvas>
+
+    <!-- ============ TITLE SCREEN ============ -->
+    <section id="intro" class="screen intro">
+      <nav class="intro-panel">
+        <p class="eyebrow">celestial dive <span>//</span> log 001</p>
+        <h1 class="title glitch" data-text="LODESTAR">LODESTAR</h1>
+        <p class="tagline">the way home is written in starlight</p>
+
+        <ul class="menu">
+          <li><button id="menu-start" class="menu-item">Begin descent</button></li>
+          <li><button id="menu-brief" class="menu-item">Mission brief</button></li>
+          <li><button id="menu-archive" class="menu-item">Star archive</button></li>
+          <li><button id="menu-credits" class="menu-item">Credits</button></li>
+          <li><button id="menu-sound" class="menu-item small">Sound: on</button></li>
+        </ul>
+
+        <div class="intro-foot">
+          <p>best run <b id="intro-best">0</b></p>
+          <p>a game by arka</p>
+        </div>
+      </nav>
+
+      <p class="hud-text intro-top">signal <span class="blink">//</span> searching</p>
+      <p class="hud-text vertical">ARK-7 // BEACON ONLINE</p>
+      <p class="hud-text intro-date">06.12.2026 · unknown world</p>
+      <p class="hud-text intro-clock" id="intro-clock">T+ 00:00:00:00</p>
+      <p class="hud-text intro-prompt">press <kbd>enter</kbd> to begin</p>
+    </section>
+
+    <!-- ============ IN-GAME HUD ============ -->
+    <section id="hud" class="screen hud" hidden>
+      <header class="hud-top">
+        <div class="sector">
+          <span class="hud-label" id="sector-code">sector I / V</span>
+          <span class="sector-name" id="sector-name">Vesper Ridge</span>
+        </div>
+        <p class="objective" id="objective"></p>
+        <div class="vitals">
+          <div class="o2">
+            <span class="hud-label">o₂ reserve</span>
+            <div class="bar"><i id="o2-fill"></i></div>
+            <b id="o2-value">100%</b>
+          </div>
+          <div><span class="hud-label">score</span><b id="score">0</b></div>
+          <div><span class="hud-label">earth</span><b id="earth-ly">1,284 ly</b></div>
+        </div>
+      </header>
+
+      <aside class="hud-panel">
+        <div class="card mission">
+          <span class="tag" id="mode-tag">relay</span>
+          <p class="hint" id="hint"></p>
+          <p class="riddle" id="riddle" hidden></p>
+        </div>
+
+        <div class="readouts">
+          <div><span class="hud-label" id="cost-label">light spent</span><b id="cost">0</b></div>
+          <div><span class="hud-label" id="count-label">lanes</span><b id="count">0</b></div>
+        </div>
+
+        <div class="card stack-card" id="stack-card">
+          <div class="card-head">
+            <span class="hud-label">nav memory <em>stack · LIFO</em></span>
+            <span class="hud-label" id="stack-size">0</span>
+          </div>
+          <ol id="stack-view" class="stack-view"></ol>
+        </div>
+
+        <p id="message" class="message" role="status"></p>
+
+        <div class="row" id="play-controls">
+          <button id="btn-undo" class="btn">Pop <kbd>U</kbd></button>
+          <button id="btn-clear" class="btn">Clear <kbd>C</kbd></button>
+          <button id="btn-submit" class="btn primary">Transmit <kbd>↵</kbd></button>
+        </div>
+
+        <div id="result" class="card result" hidden></div>
+
+        <div class="replay" id="replay-controls" hidden>
+          <span class="hud-label" id="replay-label">ask wren how it would do it</span>
+          <div class="row">
+            <button class="btn" data-algo="prim">Prim's</button>
+            <button class="btn" data-algo="kruskal">Kruskal's</button>
+            <button class="btn" data-algo="dijkstra">Dijkstra's</button>
+          </div>
+          <div class="row" id="anim-controls" hidden>
+            <button id="btn-play" class="btn">Pause <kbd>space</kbd></button>
+            <button id="btn-step" class="btn">Step <kbd>→</kbd></button>
+          </div>
+          <ol id="log" class="log"></ol>
+        </div>
+
+        <button id="btn-next" class="btn primary wide" hidden>Continue <kbd>N</kbd></button>
+      </aside>
+
+      <div id="radio" class="radio">
+        <span class="hud-label">incoming <span class="blink">●</span></span>
+        <p id="radio-text"></p>
+      </div>
+
+      <footer class="journey">
+        <span class="hud-label">the way home <em>queue · FIFO</em></span>
+        <ol id="journey-view"></ol>
+      </footer>
+
+      <div id="tooltip" class="tooltip" hidden></div>
+
+      <div class="hud-corner-buttons">
+        <button id="btn-sound" class="icon-btn" title="Sound (M)">♪</button>
+        <button id="btn-quit" class="icon-btn" title="Back to title (Esc)">✕</button>
+      </div>
+    </section>
+
+    <!-- ============ ENDINGS ============ -->
+    <section id="ending" class="screen ending" hidden>
+      <div class="ending-card">
+        <p class="eyebrow" id="ending-eyebrow">transmission received</p>
+        <h2 class="glitch" id="ending-title" data-text="HOME">HOME</h2>
+        <div id="ending-lines" class="ending-lines"></div>
+        <div class="ending-stats">
+          <div><span class="hud-label">score</span><b id="end-score">0</b></div>
+          <div><span class="hud-label">o₂ left</span><b id="end-o2">0%</b></div>
+          <div><span class="hud-label">rank</span><b id="end-rank">–</b></div>
+          <div><span class="hud-label">best</span><b id="end-best">0</b></div>
+        </div>
+        <div class="row">
+          <button id="btn-again" class="btn primary">Fly again</button>
+          <button id="btn-title" class="btn">Title screen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MODAL (brief / archive / credits) ============ -->
+    <section id="modal" class="modal" hidden>
+      <div class="modal-card">
+        <button id="modal-close" class="icon-btn modal-close" title="Close (Esc)">✕</button>
+        <div id="modal-body"></div>
+      </div>
+    </section>
+
+    <div class="fx grain" id="grain"></div>
+    <div class="fx scanlines"></div>
+    <div class="fx vignette"></div>
+  </div>
+
+  <!-- Plain scripts (no modules), so the game also runs by double-clicking index.html. -->
+  <script src="js/data.js"></script>
+  <script src="js/structures.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/algorithms.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
